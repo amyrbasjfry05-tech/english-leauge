@@ -313,3 +313,481 @@ customTime.addEventListener("change", () => {
 
 // آماده‌سازی اولیه
 updateTimerDisplay();
+
+/* =========================
+   DRAWING CHALLENGE
+========================= */
+
+// کلمات قابل ویرایش توسط برگزارکننده
+const drawingWords = {
+  easy: [
+    "Apple", "House", "Cat", "Book",
+    "Sun", "Car", "Fish", "Tree",
+    "School", "Ball", "Dog", "Moon"
+  ],
+
+  medium: [
+    "Airplane", "Hospital", "Rainbow",
+    "Computer", "Restaurant", "Mountain",
+    "Elephant", "Telephone"
+  ],
+
+  hard: [
+    "Photography", "Environment",
+    "Transportation", "Competition",
+    "Electricity", "Communication"
+  ]
+};
+
+const drawTeamA = document.getElementById("drawTeamA");
+const drawTeamB = document.getElementById("drawTeamB");
+
+const drawPlayerA = document.getElementById("drawPlayerA");
+const drawPlayerB = document.getElementById("drawPlayerB");
+
+const drawLevelA = document.getElementById("drawLevelA");
+const drawLevelB = document.getElementById("drawLevelB");
+
+let secretA = "";
+let secretB = "";
+let drawingRemaining = 60;
+let drawingEndTime = 0;
+let drawingInterval = null;
+let drawingStarted = false;
+let drawingSubmitted = false;
+let lastDrawingTick = -1;
+
+let drawingAudio = null;
+
+// امتیازهای هر تیم
+const drawingScores = {};
+
+teams.forEach(team => {
+  drawingScores[team.name] = 0;
+});
+
+// پرکردن فهرست تیم‌ها
+function fillDrawingTeams() {
+  teams.forEach((team, index) => {
+    const optionA = new Option(
+      team.name,
+      index
+    );
+
+    const optionB = new Option(
+      team.name,
+      index
+    );
+
+    drawTeamA.add(optionA);
+    drawTeamB.add(optionB);
+  });
+
+  drawTeamB.selectedIndex = 1;
+
+  updateDrawingPlayers();
+}
+
+function updateDrawingPlayers() {
+  const indexA = Number(drawTeamA.value);
+  const indexB = Number(drawTeamB.value);
+
+  function fillPlayers(select, teamIndex) {
+    select.innerHTML = "";
+
+    teams[teamIndex].players.forEach(player => {
+      select.add(new Option(player, player));
+    });
+  }
+
+  fillPlayers(drawPlayerA, indexA);
+  fillPlayers(drawPlayerB, indexB);
+
+  document.getElementById("resultNameA").textContent =
+    teams[indexA].name;
+
+  document.getElementById("resultNameB").textContent =
+    teams[indexB].name;
+}
+
+drawTeamA.addEventListener("change", () => {
+  if (drawTeamA.value === drawTeamB.value) {
+    drawTeamB.selectedIndex =
+      (drawTeamA.selectedIndex + 1) % teams.length;
+  }
+
+  updateDrawingPlayers();
+});
+
+drawTeamB.addEventListener("change", () => {
+  if (drawTeamB.value === drawTeamA.value) {
+    drawTeamA.selectedIndex =
+      (drawTeamB.selectedIndex + 1) % teams.length;
+  }
+
+  updateDrawingPlayers();
+});
+
+// انتخاب کلمه تصادفی
+function randomDrawingWord(level, previousWord) {
+  const words = drawingWords[level].filter(
+    word => word !== previousWord
+  );
+
+  return words[Math.floor(Math.random() * words.length)];
+}
+
+// مخفی‌کردن کلمات
+function hideDrawingWords() {
+  secretA = "";
+  secretB = "";
+
+  document.getElementById("wordA").textContent =
+    "کلمه مخفی است";
+
+  document.getElementById("wordB").textContent =
+    "کلمه مخفی است";
+
+  document.getElementById("revealA").textContent =
+    "👁 نمایش کلمه تیم اول";
+
+  document.getElementById("revealB").textContent =
+    "👁 نمایش کلمه تیم دوم";
+}
+
+// نمایش یا مخفی‌کردن کلمه اول
+document.getElementById("revealA").addEventListener("click", () => {
+  if (!secretA) {
+    secretA = randomDrawingWord(
+      drawLevelA.value,
+      secretB
+    );
+  }
+
+  const element = document.getElementById("wordA");
+  const hidden = element.textContent === "کلمه مخفی است";
+
+  element.textContent = hidden ? secretA : "کلمه مخفی است";
+
+  document.getElementById("revealA").textContent =
+    hidden ? "🙈 مخفی‌کردن کلمه" : "👁 نمایش کلمه تیم اول";
+});
+
+// نمایش یا مخفی‌کردن کلمه دوم
+document.getElementById("revealB").addEventListener("click", () => {
+  if (!secretB) {
+    secretB = randomDrawingWord(
+      drawLevelB.value,
+      secretA
+    );
+  }
+
+  const element = document.getElementById("wordB");
+  const hidden = element.textContent === "کلمه مخفی است";
+
+  element.textContent = hidden ? secretB : "کلمه مخفی است";
+
+  document.getElementById("revealB").textContent =
+    hidden ? "🙈 مخفی‌کردن کلمه" : "👁 نمایش کلمه تیم دوم";
+});
+
+// تغییر سطح دشواری
+[drawLevelA, drawLevelB].forEach(select => {
+  select.addEventListener("change", () => {
+    hideDrawingWords();
+  });
+});
+
+// تایمر
+function updateDrawingClock() {
+  const minutes = Math.floor(drawingRemaining / 60);
+  const seconds = drawingRemaining % 60;
+
+  const clock = document.getElementById("drawingClock");
+
+  clock.textContent =
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(seconds).padStart(2, "0");
+
+  clock.classList.toggle(
+    "warning",
+    drawingRemaining <= 15 && drawingRemaining > 0
+  );
+
+  clock.classList.toggle(
+    "finished",
+    drawingRemaining === 0
+  );
+}
+
+// صدای تایمر
+async function prepareDrawingAudio() {
+  const AudioClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioClass) return false;
+
+  if (!drawingAudio) {
+    drawingAudio = new AudioClass();
+  }
+
+  if (drawingAudio.state === "suspended") {
+    await drawingAudio.resume();
+  }
+
+  return true;
+}
+
+function drawingTone(frequency, duration, volume = 0.1) {
+  if (!drawingAudio) return;
+
+  const oscillator = drawingAudio.createOscillator();
+  const gain = drawingAudio.createGain();
+
+  oscillator.frequency.value = frequency;
+  oscillator.type = "sine";
+
+  gain.gain.setValueAtTime(
+    volume,
+    drawingAudio.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    drawingAudio.currentTime + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(drawingAudio.destination);
+
+  oscillator.start();
+  oscillator.stop(drawingAudio.currentTime + duration);
+}
+
+function drawingTickSound() {
+  drawingTone(1100, 0.07);
+}
+
+function drawingFinishSound() {
+  drawingTone(660, 0.2);
+
+  setTimeout(() => drawingTone(880, 0.3), 220);
+  setTimeout(() => drawingTone(1100, 0.5), 550);
+}
+
+// پایان مسابقه
+function finishDrawing() {
+  clearInterval(drawingInterval);
+  drawingInterval = null;
+
+  drawingRemaining = 0;
+  drawingStarted = false;
+
+  updateDrawingClock();
+
+  document.getElementById("drawingStatus").textContent =
+    "🏁 زمان نقاشی به پایان رسید!";
+
+  if (document.getElementById("timerSound").checked) {
+    drawingFinishSound();
+  }
+}
+
+// به‌روزرسانی شمارش معکوس
+function drawingTick() {
+  drawingRemaining = Math.max(
+    0,
+    Math.ceil((drawingEndTime - Date.now()) / 1000)
+  );
+
+  updateDrawingClock();
+
+  if (drawingRemaining <= 15 && drawingRemaining > 0) {
+    if (drawingRemaining !== lastDrawingTick) {
+      if (document.getElementById("timerSound").checked) {
+        drawingTickSound();
+      }
+
+      lastDrawingTick = drawingRemaining;
+    }
+
+    document.getElementById("drawingStatus").textContent =
+      "⚠️ ۱۵ ثانیه پایانی!";
+  }
+
+  if (drawingRemaining === 0) {
+    finishDrawing();
+  }
+}
+
+// شروع مسابقه
+document.getElementById("drawingStart").addEventListener(
+  "click",
+  async () => {
+    if (drawingInterval !== null || drawingRemaining === 0) {
+      return;
+    }
+
+    if (drawingSubmitted) return;
+
+    try {
+      await prepareDrawingAudio();
+    } catch (error) {
+      console.warn(error);
+    }
+
+    if (!drawingStarted) {
+      drawingStarted = true;
+      document.getElementById("drawingStatus").textContent =
+        "مسابقه در حال اجراست...";
+    }
+
+    lastDrawingTick = -1;
+
+    drawingEndTime =
+      Date.now() + drawingRemaining * 1000;
+
+    drawingTick();
+
+    drawingInterval = setInterval(drawingTick, 100);
+  }
+);
+
+// توقف
+document.getElementById("drawingPause").addEventListener(
+  "click",
+  () => {
+    if (drawingInterval === null) return;
+
+    clearInterval(drawingInterval);
+    drawingInterval = null;
+
+    drawingRemaining = Math.max(
+      0,
+      Math.ceil((drawingEndTime - Date.now()) / 1000)
+    );
+
+    updateDrawingClock();
+
+    document.getElementById("drawingStatus").textContent =
+      "مسابقه متوقف شد.";
+  }
+);
+
+// شروع مجدد
+document.getElementById("drawingReset").addEventListener(
+  "click",
+  () => {
+    clearInterval(drawingInterval);
+
+    drawingInterval = null;
+    drawingRemaining = 60;
+    drawingStarted = false;
+    drawingSubmitted = false;
+    lastDrawingTick = -1;
+
+    updateDrawingClock();
+
+    document.getElementById("drawingStatus").textContent =
+      "آماده شروع";
+
+    document.getElementById("correctA").checked = false;
+    document.getElementById("correctB").checked = false;
+    document.getElementById("earlyA").checked = false;
+    document.getElementById("earlyB").checked = false;
+
+    hideDrawingWords();
+
+    document.getElementById("submitDrawing").disabled = false;
+  }
+);
+
+// ثبت امتیاز
+function updateTeamScores() {
+  const cards = document.querySelectorAll(".team-card");
+
+  teams.forEach((team, index) => {
+    const scoreElement = cards[index].querySelector(
+      ".team-score strong"
+    );
+
+    scoreElement.textContent =
+      drawingScores[team.name].toLocaleString("fa-IR");
+  });
+}
+
+document.getElementById("submitDrawing").addEventListener(
+  "click",
+  () => {
+    if (drawingSubmitted) return;
+
+    if (drawingInterval !== null) {
+      alert("ابتدا مسابقه را متوقف یا تمام کنید.");
+      return;
+    }
+
+    const correctA =
+      document.getElementById("correctA").checked;
+
+    const correctB =
+      document.getElementById("correctB").checked;
+
+    const earlyA =
+      document.getElementById("earlyA").checked;
+
+    const earlyB =
+      document.getElementById("earlyB").checked;
+
+    if (earlyA && !correctA || earlyB && !correctB) {
+      alert("جایزه حدس سریع فقط برای پاسخ صحیح است.");
+      return;
+    }
+
+    const teamA = teams[Number(drawTeamA.value)].name;
+    const teamB = teams[Number(drawTeamB.value)].name;
+
+    function calculateScore(correct, early, level) {
+      if (!correct) return 0;
+
+      const points = {
+        easy: 10,
+        medium: 20,
+        hard: 30
+      };
+
+      return points[level] + (early ? 5 : 0);
+    }
+
+    const scoreA = calculateScore(
+      correctA,
+      earlyA,
+      drawLevelA.value
+    );
+
+    const scoreB = calculateScore(
+      correctB,
+      earlyB,
+      drawLevelB.value
+    );
+
+    drawingScores[teamA] += scoreA;
+    drawingScores[teamB] += scoreB;
+
+    updateTeamScores();
+
+    drawingSubmitted = true;
+
+    document.getElementById("submitDrawing").disabled = true;
+
+    alert(
+      "نتیجه ثبت شد!\n\n" +
+      teamA + ": " + scoreA + " امتیاز\n" +
+      teamB + ": " + scoreB + " امتیاز"
+    );
+  }
+);
+
+// راه‌اندازی اولیه
+fillDrawingTeams();
+updateDrawingClock();
