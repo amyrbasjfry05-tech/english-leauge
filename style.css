@@ -307,3 +307,145 @@ footer {
     font-size: 14px;
   }
 }
+
+/* TIMER PANEL */
+
+.timer-panel {
+  display: none;
+  background: var(--panel);
+  border: 1px solid #294667;
+  border-radius: 22px;
+  padding: 30px;
+  margin: 35px 0;
+  text-align: center;
+}
+
+.timer-panel.show {
+  display: block;
+  animation: timerAppear .35s ease;
+}
+
+@keyframes timerAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.timer-heading h2 {
+  font-size: 24px;
+  margin: 10px 0;
+}
+
+.timer-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.timer-settings {
+  max-width: 350px;
+  margin: 25px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: right;
+}
+
+.timer-settings label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.timer-settings select,
+.timer-settings input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #294667;
+  background: #07182b;
+  color: white;
+  font-family: inherit;
+  outline: none;
+}
+
+.timer-display {
+  font-size: clamp(55px, 12vw, 95px);
+  font-weight: 800;
+  color: var(--cyan);
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  margin: 20px 0 5px;
+  text-shadow: 0 0 25px #42e5ff35;
+}
+
+.timer-display.warning {
+  color: #ffbd4a;
+  text-shadow: 0 0 25px #ffbd4a55;
+}
+
+.timer-display.finished {
+  color: #ff5555;
+}
+
+.timer-status {
+  color: var(--muted);
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.timer-controls button {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.timer-start {
+  background: var(--blue);
+  color: #061326;
+}
+
+.timer-pause {
+  background: #263e5b;
+  color: white;
+}
+
+.timer-reset {
+  background: #472d37;
+  color: #ffb4c2;
+}
+
+.timer-sound-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.timer-sound-setting input {
+  accent-color: var(--blue);
+}
+
+@media(max-width:480px) {
+  .timer-panel {
+    padding: 20px 12px;
+  }
+
+  .timer-controls button {
+    padding: 11px 13px;
+    font-size: 12px;
+  }
+}
