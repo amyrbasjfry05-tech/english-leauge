@@ -89,6 +89,49 @@
 
   </main>
 
+<section id="timerPanel" class="timer-panel">
+  <div class="timer-heading">
+    <span class="eyebrow">MATCH CONTROL</span>
+    <h2>مدیریت زمان مسابقه</h2>
+    <p>کنترل زمان و صدای مسابقه</p>
+  </div>
+
+  <div class="timer-settings">
+    <label for="gameMode">انتخاب آیتم مسابقه</label>
+    <select id="gameMode">
+      <option value="60">نقاشی | ۶۰ ثانیه</option>
+      <option value="60">پانتومیم آسان | ۶۰ ثانیه</option>
+      <option value="90">پانتومیم متوسط | ۹۰ ثانیه</option>
+      <option value="120">پانتومیم سخت | ۱۲۰ ثانیه</option>
+      <option value="custom">چهارگزینه‌ای | زمان دلخواه</option>
+    </select>
+
+    <div id="customTimeBox" hidden>
+      <label for="customTime">زمان آزمون (ثانیه)</label>
+      <input id="customTime" type="number" min="1" max="3600" value="30">
+    </div>
+  </div>
+
+  <div class="timer-display" id="timerDisplay">
+    01:00
+  </div>
+
+  <div id="timerStatus" class="timer-status">
+    آماده شروع مسابقه
+  </div>
+
+  <div class="timer-controls">
+    <button id="timerStart" class="timer-start">▶ شروع</button>
+    <button id="timerPause" class="timer-pause">Ⅱ توقف</button>
+    <button id="timerReset" class="timer-reset">↻ شروع مجدد</button>
+  </div>
+
+  <label class="timer-sound-setting">
+    <input type="checkbox" id="timerSound" checked>
+    فعال بودن تیک‌تاک و هشدار پایان
+  </label>
+</section>
+
   <footer>
     ENGLISH LEAGUE © 2026
     <p>LET THE BEST TEAM WIN.</p>
