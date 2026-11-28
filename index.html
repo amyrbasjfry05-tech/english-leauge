@@ -132,6 +132,84 @@
   </label>
 </section>
 
+<section id="drawingGame" class="drawing-panel">
+  <div class="drawing-heading">
+    <span class="eyebrow">DRAWING CHALLENGE</span>
+    <h2>🎨 مسابقه نقاشی</h2>
+    <p>دو تیم، دو کلمه، یک رقابت هیجان‌انگیز</p>
+  </div>
+
+  <div class="drawing-teams">
+    <div class="drawing-team">
+      <h3>🔵 تیم اول</h3>
+      <label>انتخاب تیم</label>
+      <select id="drawTeamA"></select>
+
+      <label>انتخاب نقاش</label>
+      <select id="drawPlayerA"></select>
+
+      <label>سطح دشواری</label>
+      <select id="drawLevelA">
+        <option value="easy">آسان | ۱۰ امتیاز</option>
+        <option value="medium">متوسط | ۲۰ امتیاز</option>
+        <option value="hard">سخت | ۳۰ امتیاز</option>
+      </select>
+
+      <button id="revealA" class="reveal-btn">👁 نمایش کلمه تیم اول</button>
+      <div id="wordA" class="secret-word">کلمه مخفی است</div>
+    </div>
+
+    <div class="drawing-team">
+      <h3>🔴 تیم دوم</h3>
+      <label>انتخاب تیم</label>
+      <select id="drawTeamB"></select>
+
+      <label>انتخاب نقاش</label>
+      <select id="drawPlayerB"></select>
+
+      <label>سطح دشواری</label>
+      <select id="drawLevelB">
+        <option value="easy">آسان | ۱۰ امتیاز</option>
+        <option value="medium">متوسط | ۲۰ امتیاز</option>
+        <option value="hard">سخت | ۳۰ امتیاز</option>
+      </select>
+
+      <button id="revealB" class="reveal-btn">👁 نمایش کلمه تیم دوم</button>
+      <div id="wordB" class="secret-word">کلمه مخفی است</div>
+    </div>
+  </div>
+
+  <div class="drawing-timer">
+    <span class="eyebrow">MATCH TIMER</span>
+    <div id="drawingClock">01:00</div>
+    <p id="drawingStatus">آماده شروع</p>
+
+    <div class="drawing-controls">
+      <button id="drawingStart">▶ شروع مسابقه</button>
+      <button id="drawingPause">Ⅱ توقف</button>
+      <button id="drawingReset">↻ شروع مجدد</button>
+    </div>
+  </div>
+
+  <div class="drawing-results">
+    <h3>ثبت نتیجه نقاشی</h3>
+
+    <div class="result-row">
+      <span id="resultNameA">تیم اول</span>
+      <label><input type="checkbox" id="correctA"> حدس صحیح</label>
+      <label><input type="checkbox" id="earlyA"> حدس در ۳۰ ثانیه اول</label>
+    </div>
+
+    <div class="result-row">
+      <span id="resultNameB">تیم دوم</span>
+      <label><input type="checkbox" id="correctB"> حدس صحیح</label>
+      <label><input type="checkbox" id="earlyB"> حدس در ۳۰ ثانیه اول</label>
+    </div>
+
+    <button id="submitDrawing">ثبت امتیازات</button>
+  </div>
+</section>
+
   <footer>
     ENGLISH LEAGUE © 2026
     <p>LET THE BEST TEAM WIN.</p>
