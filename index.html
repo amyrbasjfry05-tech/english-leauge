@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English League | لیگ زبان</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🏆</span>
+      <div>
+        <h1>ENGLISH LEAGUE</h1>
+        <p>لیگ رقابت‌های زبان انگلیسی</p>
+      </div>
+    </div>
+
+    <button id="soundToggle" class="sound-btn">🔊 صدا روشن</button>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow">SEASON 01 · OFFICIAL LEAGUE</span>
+        <h2>رقابت شروع شده!</h2>
+        <p>سه جلسه، سه چالش، یک قهرمان نهایی.</p>
+        <button class="primary-btn" id="startBtn">مدیریت مسابقه ←</button>
+      </div>
+      <div class="trophy">🏆</div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <span>تعداد تیم‌ها</span>
+        <strong>06</strong>
+      </div>
+      <div class="stat-card">
+        <span>تعداد بازیکنان</span>
+        <strong>18</strong>
+      </div>
+      <div class="stat-card">
+        <span>جلسات لیگ</span>
+        <strong>03</strong>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">COMPETITORS</span>
+          <h2>تیم‌های شرکت‌کننده</h2>
+        </div>
+        <span class="team-count">6 TEAMS</span>
+      </div>
+
+      <div id="teamsGrid" class="teams-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">LEAGUE PROGRESS</span>
+          <h2>وضعیت جلسات</h2>
+        </div>
+      </div>
+
+      <div class="sessions">
+        <div class="session-card active">
+          <span>01</span>
+          <strong>جلسه اول</strong>
+          <small>نقاشی · پانتومیم · آزمون</small>
+        </div>
+        <div class="session-card">
+          <span>02</span>
+          <strong>جلسه دوم</strong>
+          <small>در انتظار اجرا</small>
+        </div>
+        <div class="session-card">
+          <span>03</span>
+          <strong>جلسه سوم</strong>
+          <small>در انتظار اجرا</small>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    ENGLISH LEAGUE © 2026
+    <p>LET THE BEST TEAM WIN.</p>
+  </footer>
+
+  <audio id="backgroundMusic" src="assets/sounds/background.mp3" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
